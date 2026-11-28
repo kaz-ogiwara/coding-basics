@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新宿駅</title>
+
+  <!-- Leafletの標準CSSを取得 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>新宿駅</h1>
+
+    <!-- グラフと地図の領域 -->
+    <div id="chart-wrap" class="chart-wrap">
+      <svg id="chart" role="img"></svg>
+      <div id="center-map" class="center-map" role="region"></div>
+    </div>
+
+    <!-- 業種の凡例 -->
+    <table class="legend">
+      <tbody>
+        <tr>
+          <td><span class="swatch"></span>レストラン・軽食</td>
+          <td><span class="swatch"></span>カフェ</td>
+        </tr>
+        <tr>
+          <td><span class="swatch"></span>バー・パブ</td>
+          <td><span class="swatch"></span>物販・サービス</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="note">注：中央の地図は動きますが、グラフは連動しません。</p>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

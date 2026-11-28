@@ -1,0 +1,193 @@
+/* 内容を中央に配置。画面が狭い場合は幅を縮小 */
+main {
+  width: min(750px, 100%);
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+/* 駅名 */
+h1 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 22px;
+}
+
+/* 正方形のグラフ領域。地図を重ねる基準位置 */
+.chart-wrap {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+/* 領域いっぱいにSVGを表示 */
+#chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* グリッドと東西南北の補助線の太さ */
+.grid-ring, .spoke {
+  stroke-width: 0.8;
+}
+
+/* 軒数のグリッド */
+.grid-ring {
+  fill: none;
+  stroke: #cbd3de;
+}
+
+/* 東西南北の補助線 */
+.spoke {
+  stroke: #e0e5ec;
+}
+
+/* 北・東・南・西の文字 */
+.compass-label {
+  fill: #26354a;
+  font-size: 15px;
+}
+
+/* 中央の円形地図。寸法はJavaScriptで指定 */
+.center-map {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  /* 地図自身の半分だけ戻し、中心をグラフに合わせる */
+  transform: translate(-50%, -50%);
+  border: 1px solid #d5dce5;
+
+  /* 円の外側にはみ出した地図を非表示 */
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* ズームボタンを円の左中央に配置 */
+.center-map .leaflet-top.leaflet-left {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.center-map .leaflet-control-zoom {
+  margin: 0 0 0 12px;
+}
+
+/* ツールチップを呼び出す透明な操作領域 */
+.sector-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+/* キーボードで選択した方角を枠線で表示 */
+.sector-hit:focus-visible {
+  stroke: #26354a;
+  stroke-width: 1.5;
+}
+
+/* hidden属性で表示を切り替える白いカード */
+.tooltip {
+  position: fixed;
+
+  /* 地図より手前に表示 */
+  z-index: 2000;
+  width: 238px;
+  max-width: calc(100vw - 24px);
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #d5dce5;
+  font-size: 13px;
+  line-height: 1.6;
+
+  /* 背後のグラフへのマウス操作を妨げない設定 */
+  pointer-events: none;
+}
+
+/* ツールチップの駅名 */
+.tooltip-heading {
+  font-weight: bold;
+}
+
+/* 選択した方角 */
+.tooltip-direction {
+  color: #5e6878;
+  margin-bottom: 8px;
+}
+
+/* 業種名と軒数を横並びに配置 */
+.tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* 業種を表す色の四角 */
+.tooltip-swatch {
+  flex: 0 0 10px;
+  height: 10px;
+}
+
+/* 軒数を右端に配置 */
+.tooltip-value {
+  margin-left: auto;
+}
+
+/* 方角ごとの合計 */
+.tooltip-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+/* 表形式の凡例。色はJavaScriptで設定 */
+.legend {
+  margin: 6px auto 20px;
+  font-size: 14px;
+}
+
+/* 各項目の余白。業種名の途中での改行を防ぐ */
+.legend td {
+  padding: 4px 14px;
+  white-space: nowrap;
+}
+
+/* 凡例の色の四角 */
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+}
+
+/* 注記 */
+.note {
+  margin: 6px 0;
+  color: #5e6878;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* 出典リンク */
+a {
+  color: #315d85;
+}
+
+/* 狭い画面の余白と文字サイズ */
+@media (max-width: 420px) {
+  main {
+    margin: 18px auto;
+    padding: 0 10px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .legend {
+    font-size: 13px;
+  }
+
+  .legend td {
+    padding: 4px 9px;
+  }
+}
