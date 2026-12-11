@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Picker</title>
+
+  <style>
+    /* ページ全体の基本設定 */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 60px 24px;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      font-family: -apple-system, BlinkMacSystemFont,
+        "Helvetica Neue", "Hiragino Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* コンテンツの幅と中央配置 */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* ページタイトル */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 7vw, 52px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    header p {
+      margin: 12px 0 0;
+      color: #86868b;
+      font-size: 16px;
+    }
+
+    /* 抽選結果を表示するカード */
+    .result-card {
+      background: #fff;
+      border-radius: 28px;
+      padding: 40px 24px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+    }
+
+    /* 指名された学生の氏名・学籍番号 */
+    #result {
+      min-height: 160px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(32px, 7vw, 64px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      overflow-wrap: anywhere;
+    }
+
+    /* 抽選対象の残り人数 */
+    #count {
+      color: #86868b;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ボタンを横並びに配置 */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    /* ボタンの共通設定 */
+    button {
+      border: none;
+      border-radius: 980px;
+      padding: 14px 30px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    /* 抽選ボタン */
+    #pick {
+      background: #0071e3;
+      color: #fff;
+    }
+
+    #pick:hover:not(:disabled) {
+      background: #0077ed;
+    }
+
+    /* リセットボタン */
+    #reset {
+      background: #f0f0f2;
+      color: #1d1d1f;
+    }
+
+    #reset:hover:not(:disabled) {
+      background: #e5e5e7;
+    }
+
+    /* 操作できない状態のボタン */
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* 名簿の入力エリア */
+    .input-card {
+      background: #fff;
+      padding: 28px;
+      border-radius: 24px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: 200px;
+      padding: 16px;
+      border: 1px solid #d2d2d7;
+      border-radius: 12px;
+      background: #fafafa;
+      color: #1d1d1f;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.8;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    /* 入力欄を選択したときの表示 */
+    textarea:focus {
+      outline: 2px solid rgba(0, 113, 227, 0.2);
+      border-color: #0071e3;
+    }
+
+    textarea::placeholder {
+      color: #a1a1a6;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: #86868b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>Random Picker.</h1>
+      <p>ランダム指名ツール</p>
+    </header>
+
+    <!-- 抽選結果と操作ボタン -->
+    <section class="result-card">
+      <div id="result" aria-live="polite">—</div>
+      <div id="count">残り 0 / 0 人</div>
+
+      <div class="buttons">
+        <button id="pick" disabled>抽選する</button>
+        <button id="reset" disabled>リセット</button>
+      </div>
+    </section>
+
+    <!-- 名簿を貼り付ける入力欄 -->
+    <section class="input-card">
+      <label for="names">出席者リスト</label>
+
+      <textarea id="names" placeholder="山田太郎
+鈴木花子
+佐藤一郎
+..."></textarea>
+
+      <p class="note">
+        1行につき1人。指名済みの学生は抽選対象から除外されます。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // 操作対象となるHTML要素の取得
+    const names = document.getElementById("names");
+    const result = document.getElementById("result");
+    const count = document.getElementById("count");
+    const pick = document.getElementById("pick");
+    const reset = document.getElementById("reset");
+
+    // 名簿全体と未指名者を格納する配列
+    let allNames = [];
+    let remainingNames = [];
+
+    // 名簿の読み込みと抽選状況の初期化
+    function initialize() {
+
+      // 改行で文字列を分割して1人ずつ配列に格納
+      // 各行の前後の空白を削除し、空行を除外
+      allNames = names.value
+        .split(/\r?\n/)
+        .map(name => name.trim())
+        .filter(name => name !== "");
+
+      // 元の名簿を保持したまま抽選対象の配列を作成
+      remainingNames = [...allNames];
+
+      // 抽選結果の初期化
+      result.textContent = "—";
+
+      updateStatus();
+    }
+
+    // 残り人数とボタンの操作可否を更新
+    function updateStatus() {
+
+      count.textContent =
+        `残り ${remainingNames.length} / ${allNames.length} 人`;
+
+      // 抽選対象がいなくなったら抽選ボタンを無効化
+      pick.disabled = remainingNames.length === 0;
+
+      // まだ誰も指名されていなければリセットを無効化
+      reset.disabled = remainingNames.length === allNames.length;
+    }
+
+    // ランダムに1人を抽選
+    function pickRandom() {
+
+      // 抽選対象がいない場合は処理を終了
+      if (remainingNames.length === 0) return;
+
+      // 配列の要素数に応じたランダムな整数を生成
+      const index = Math.floor(
+        Math.random() * remainingNames.length
+      );
+
+      // 選ばれた学生を画面に表示
+      result.textContent = remainingNames[index];
+
+      // 指名済みの学生を抽選対象から削除
+      remainingNames.splice(index, 1);
+
+      // 残り人数とボタンの状態を更新
+      updateStatus();
+    }
+
+    // 名簿が入力・変更されたときに初期化
+    names.addEventListener("input", initialize);
+
+    // 抽選ボタンを押したときにランダム指名
+    pick.addEventListener("click", pickRandom);
+
+    // リセットボタンを押したときに全員を抽選対象に復帰
+    reset.addEventListener("click", initialize);
+
+    // ページ読み込み時の初期化
+    initialize();
+  </script>
+</body>
+</html>
