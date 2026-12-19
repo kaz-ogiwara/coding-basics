@@ -68,9 +68,6 @@ function scrapeBooks() {
     rows.push([title, price, stock]);
   }
 
-  // ここからスプレッドシートへの書き込み処理。まず現在のスプレッドシートを取得
-  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-
   // 現在のシートを取得
   const sheet = SpreadsheetApp.getActiveSheet();
 
